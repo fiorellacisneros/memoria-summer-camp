@@ -1,0 +1,51 @@
+/* El estilo del Summer Camp. No hace falta tocar este archivo. */
+@font-face { font-family: Bagel; src: url(fuentes/bagel.woff2); }
+@font-face { font-family: 'Work Sans'; src: url(fuentes/worksans.woff2); font-weight: 100 900; }
+@font-face { font-family: Inconsolata; src: url(fuentes/inconsolata.woff2); font-weight: 200 900; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #9ED3F2; color: #14224A; font-family: 'Work Sans', sans-serif; padding: 24px 20px 64px; }
+header, main { max-width: 760px; margin: auto; text-align: center; }
+.logo { display: block; margin: auto; overflow: visible; }
+header .logo { width: 170px; }
+h1 { font-weight: 800; text-transform: uppercase; letter-spacing: -.05em; line-height: .95; font-size: clamp(38px, 7vw, 68px); margin: 14px 0 18px; }
+h2 { font-weight: 800; text-transform: uppercase; letter-spacing: -.04em; font-size: 28px; margin: 48px 0 20px; }
+.estado { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; font: 700 16px Inconsolata, monospace; margin-bottom: 24px; }
+button { color: inherit; cursor: pointer; }
+.estado button { font: 700 14px Inconsolata, monospace; text-transform: uppercase; letter-spacing: .08em; background: #F6F3E6; border: 3px solid #14224A; border-radius: 99px; padding: 10px 18px; min-height: 44px; }
+button:focus-visible { outline: 3px solid #14224A; outline-offset: 3px; }
+.aviso { background: #E8E52A; border: 3px solid #14224A; border-radius: 16px; padding: 12px; margin-bottom: 20px; font-weight: 500; }
+.tablero { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px 20px; }
+.ficha { position: relative; aspect-ratio: 4 / 5; padding: 0; border: 0; background: none; border-radius: 20px; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.3, 1.3, .5, 1), translate .35s cubic-bezier(.2,.8,.2,1), rotate .35s cubic-bezier(.2,.8,.2,1); }
+.ficha:nth-child(3n) { rotate: -1deg; }
+.ficha:nth-child(3n+1) { rotate: .8deg; }
+@media (hover: hover) { .ficha:not(.lista):hover { translate: 0 -8px; rotate: 0deg; } .ficha:not(.lista):hover .cara { box-shadow: 12px 14px 0 #14224A; } }
+.ficha.abierta { transform: rotateY(180deg); }
+.cara { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8%; border: 2.5px solid #14224A; border-radius: 12px; box-shadow: 8px 8px 0 #14224A; transition: box-shadow .35s; backface-visibility: hidden; -webkit-backface-visibility: hidden; padding: 30px 6px 6px; overflow: hidden; }
+.cara::before { content: ''; position: absolute; inset: 0 0 auto; height: 24px; background: radial-gradient(circle at 16px 12px, #FF5B1F 4.5px, transparent 5px), radial-gradient(circle at 31px 12px, #FFD91A 4.5px, transparent 5px), radial-gradient(circle at 46px 12px, #9ED3F2 4.5px, transparent 5px), #14224A; }
+.atras { background: #BDB8FF; }
+.atras .logo { width: 74%; }
+.frente { transform: rotateY(180deg); }
+.ficha.lista .frente { box-shadow: 3px 3px 0 #14224A; }
+.forma { width: 90%; aspect-ratio: 1; display: grid; place-items: center; background: #FDFCF7; filter: drop-shadow(0 0 0 #14224A); }
+.forma.circulo { border-radius: 50%; border: 3px solid #14224A; }
+.forma.cuadrado { border-radius: 22%; border: 3px solid #14224A; }
+.forma.arco { border-radius: 99px 99px 14% 14%; border: 3px solid #14224A; }
+.forma.estrella { width: 100%; clip-path: polygon(50% 0, 61% 13%, 78% 8%, 80% 25%, 96% 32%, 88% 47%, 98% 62%, 81% 70%, 79% 88%, 61% 84%, 50% 100%, 39% 84%, 21% 88%, 19% 70%, 2% 62%, 12% 47%, 4% 32%, 20% 25%, 22% 8%, 39% 13%); }
+.dibujo { width: 92%; display: grid; place-items: center; }
+.dibujo img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; }
+.forma.estrella .dibujo { width: 70%; }
+.dibujo.vacio { place-items: center; font-weight: 800; font-size: clamp(32px, 8vw, 64px); }
+@media (max-width: 520px) { .tablero { gap: 14px 10px; } }
+@media (prefers-reduced-motion: reduce) { .ficha { transition: none; } }
+
+.sub { margin: -8px 0 20px; opacity: .8; }
+.creditos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; text-align: left; }
+.credito { border: 2.5px solid #14224A; border-radius: 12px; box-shadow: 5px 5px 0 #14224A; padding: 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.credito .quien { margin: 0; font-weight: 800; overflow-wrap: anywhere; }
+.credito a { color: #14224A; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+.credito .pr { align-self: flex-start; background: #14224A; color: #F6F3E6; padding: 3px 10px; border-radius: 999px; text-decoration: none; font-size: 13px; }
+@media (max-width: 520px) { .creditos { grid-template-columns: repeat(2, 1fr); } }
+
+.credito .historia { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.25; }
+.credito code { font: 600 12px Inconsolata, monospace; opacity: .75; overflow-wrap: anywhere; }
+.credito .espera { align-self: flex-start; font: 700 12px Inconsolata, monospace; text-transform: uppercase; letter-spacing: .06em; border: 2px dashed #14224A; border-radius: 999px; padding: 2px 10px; }
