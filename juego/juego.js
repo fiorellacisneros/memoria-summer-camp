@@ -87,7 +87,9 @@ function crearFicha(c) {
   const atras = el('span', 'cara atras')
   atras.innerHTML = document.querySelector('.logo').outerHTML
   const frente = el('span', 'cara frente')
-  frente.style.background = COLORES[c.fondo] || COLORES.arena
+  const fondo = COLORES[c.fondo] ? c.fondo : 'arena'
+  frente.dataset.fondo = fondo
+  frente.style.background = COLORES[fondo]
   const forma = el('span', 'forma ' + (FORMAS.includes(c.forma) ? c.forma : 'cuadrado'))
   const dibujo = el('span', 'dibujo')
   if (STICKERS.includes(c.sticker)) {
@@ -177,7 +179,9 @@ botonesNivel.forEach((b) => {
 const FONDOS = ['celeste', 'lila', 'rosado', 'limon', 'arena', 'naranja']
 const tarjetas = EQUIPO.map((p, i) => {
   const t = el('article', 'credito')
-  t.style.background = COLORES[FONDOS[i % FONDOS.length]]
+  const fondo = FONDOS[i % FONDOS.length]
+  t.dataset.fondo = fondo
+  t.style.background = COLORES[fondo]
   t.append(el('p', 'quien', p.nombre), el('p', 'historia', p.titulo), el('code', '', p.rama), el('span', 'espera', 'En camino'))
   t.dataset.rama = p.rama
   return t
@@ -200,6 +204,25 @@ if (location.protocol.startsWith('http')) {
 if (CARTAS.length < 8) {
   document.querySelector('header').append(el('p', 'aviso', 'Falta una carta. Suele ser una coma o unas comillas borradas: pídele a tu asistente que lo revise.'))
 }
+// Modo oscuro: cambia entre claro y oscuro y recuerda la elección.
+const botonTema = $('boton-tema')
+function aplicarTema(oscuro) {
+  document.body.classList.toggle('oscuro', oscuro)
+  if (!botonTema) return
+  botonTema.setAttribute('aria-pressed', String(oscuro))
+  botonTema.setAttribute('aria-label', oscuro ? 'Activar modo claro' : 'Activar modo oscuro')
+}
+let modoOscuro = false
+try { modoOscuro = localStorage.getItem('modo-oscuro') === 'true' } catch {}
+aplicarTema(modoOscuro)
+if (botonTema) {
+  botonTema.onclick = () => {
+    modoOscuro = !document.body.classList.contains('oscuro')
+    aplicarTema(modoOscuro)
+    try { localStorage.setItem('modo-oscuro', String(modoOscuro)) } catch {}
+  }
+}
+
 empezar()
 
 // Botón «Jugar de nuevo»: baraja las cartas y las pone boca abajo, también después de ganar.
