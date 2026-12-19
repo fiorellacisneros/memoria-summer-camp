@@ -12,6 +12,8 @@ h2 { font-weight: 800; text-transform: uppercase; letter-spacing: -.04em; font-s
 .estado { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; font: 700 16px Inconsolata, monospace; margin-bottom: 24px; }
 button { color: inherit; cursor: pointer; }
 .estado button { font: 700 14px Inconsolata, monospace; text-transform: uppercase; letter-spacing: .08em; background: #F6F3E6; border: 3px solid #14224A; border-radius: 99px; padding: 10px 18px; min-height: 44px; }
+#pista { background: #E8E52A; }
+#pista:disabled { background: #F6F3E6; cursor: not-allowed; }
 button:focus-visible { outline: 3px solid #14224A; outline-offset: 3px; }
 .aviso { background: #E8E52A; border: 3px solid #14224A; border-radius: 16px; padding: 12px; margin-bottom: 20px; font-weight: 500; }
 .niveles { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 24px; }

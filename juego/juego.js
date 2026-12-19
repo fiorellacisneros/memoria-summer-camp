@@ -14,6 +14,31 @@ $('titulo').textContent = TITULO
 let abiertas = [], encontradas = 0, turno = 0
 let parejas = 4 // Nivel de dificultad: Fácil 4, Normal 6, Difícil 8
 
+let pistas, mostrandoPista
+
+$('pista').onclick = () => {
+  const pendientes = [...document.querySelectorAll('#tablero .ficha:not(.lista)')]
+  const primera = abiertas[0]?.b ?? pendientes[Math.floor(Math.random() * pendientes.length)]
+  const revelar = pendientes.filter(b => b.dataset.numero === primera.dataset.numero && b !== abiertas[0]?.b)
+
+  mostrandoPista = true
+  pistas--
+  revelar.forEach(b => poner(b, true))
+  actualizarPista()
+  const este = turno
+  setTimeout(() => {
+    if (este !== turno) return
+    revelar.forEach(b => poner(b, false))
+    mostrandoPista = false
+    actualizarPista()
+  }, 1000)
+}
+
+function actualizarPista() {
+  $('restantes').textContent = pistas
+  $('pista').disabled = mostrandoPista || !pistas || abiertas.length === 2 || encontradas === CARTAS.length
+}
+
 function crearFicha(c) {
   const b = el('button', 'ficha')
   b.dataset.numero = c.numero
@@ -45,7 +70,7 @@ function poner(b, abierta) {
 }
 
 function voltear(b, c) {
-  if (abiertas.length === 2 || b.classList.contains('abierta')) return
+  if (mostrandoPista || abiertas.length === 2 || b.classList.contains('abierta')) return
   poner(b, true)
   abiertas.push({ b, c })
   if (abiertas.length < 2) return
@@ -59,26 +84,21 @@ function voltear(b, c) {
     setTimeout(() => {
       if (este !== turno) return
       poner(x.b, false); poner(z.b, false); abiertas = []
+      actualizarPista()
     }, 900)
   }
   contar()
 }
 
 function contar() {
-  $('estado').textContent = `${encontradas} de ${Math.min(parejas, CARTAS.length)} parejas`
-}
-
-function barajar(lista) {
-  const mezcla = [...lista]
-  for (let i = mezcla.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [mezcla[i], mezcla[j]] = [mezcla[j], mezcla[i]]
-  }
-  return mezcla
+  actualizarPista()
+  $('estado').textContent = `${encontradas} de ${CARTAS.length} parejas`
 }
 
 function empezar() {
   turno++
+  pistas = 3
+  mostrandoPista = false
   abiertas = []; encontradas = 0
   // Elige al azar las cartas del nivel y pone dos de cada una
   const elegidas = barajar(CARTAS).slice(0, parejas)
