@@ -65,6 +65,22 @@ $('sonido').onclick = () => {
   $('sonido').title = texto
 }
 
+// Cronómetro: cuenta hacia arriba desde 0:00
+let inicio = 0, reloj = null
+function mostrarTiempo(ms) {
+  const s = Math.floor(ms / 1000)
+  $('tiempo').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+}
+function arrancarReloj() {
+  if (inicio) return // ya está corriendo
+  inicio = Date.now()
+  reloj = setInterval(() => mostrarTiempo(Date.now() - inicio), 250)
+}
+function pararReloj() {
+  clearInterval(reloj); reloj = null
+  if (inicio) mostrarTiempo(Date.now() - inicio)
+}
+
 function crearFicha(c) {
   const b = el('button', 'ficha')
   b.dataset.numero = c.numero
@@ -99,6 +115,7 @@ function voltear(b, c) {
   if (mostrandoPista || abiertas.length === 2 || b.classList.contains('abierta')) return
   poner(b, true)
   sonar('voltear')
+  arrancarReloj()
   abiertas.push({ b, c })
   if (abiertas.length < 2) return
   const [x, z] = abiertas
@@ -107,6 +124,7 @@ function voltear(b, c) {
     encontradas++
     x.b.classList.add('lista'); z.b.classList.add('lista')
     sonar('pareja')
+    if (encontradas === Math.min(parejas, CARTAS.length)) pararReloj()
   } else {
     const este = turno
     setTimeout(() => {
@@ -137,6 +155,7 @@ function empezar() {
   pistas = 3
   mostrandoPista = false
   abiertas = []; encontradas = 0
+  pararReloj(); inicio = 0; mostrarTiempo(0)
   // Elige al azar las cartas del nivel y pone dos de cada una
   const elegidas = barajar(CARTAS).slice(0, parejas)
   const mazo = barajar([...elegidas, ...elegidas])

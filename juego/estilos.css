@@ -67,3 +67,6 @@ button:focus-visible { outline: 3px solid #14224A; outline-offset: 3px; }
 .gato.salta { animation: salto .6s cubic-bezier(.2,.8,.3,1.2); }
 @keyframes salto { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-9px) rotate(-3deg); } 70% { transform: translateY(0) rotate(0); } 85% { transform: translateY(-2px); } }
 @media (prefers-reduced-motion: reduce) { .gato .cola, .gato.salta { animation: none; } }
+/* Cronómetro: misma pastilla que los botones del encabezado */
+.cronometro { display: inline-flex; align-items: center; gap: 6px; font: 700 16px Inconsolata, monospace; font-variant-numeric: tabular-nums; background: #F6F3E6; border: 3px solid #14224A; border-radius: 99px; padding: 6px 14px; min-width: 92px; justify-content: center; }
+.cronometro svg { flex: none; }
