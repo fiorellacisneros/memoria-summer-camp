@@ -85,3 +85,16 @@ body.oscuro .credito code { opacity: .88; }
 .credito .historia { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.25; }
 .credito code { font: 600 12px Inconsolata, monospace; opacity: .75; overflow-wrap: anywhere; }
 .credito .espera { align-self: flex-start; font: 700 12px Inconsolata, monospace; text-transform: uppercase; letter-spacing: .06em; border: 2px dashed #14224A; border-radius: 999px; padding: 2px 10px; }
+
+/* Botón «Jugar de nuevo» con el gato veraniego encima, en la esquina derecha */
+.jugar { position: relative; display: block; width: fit-content; margin: 44px 8px 24px auto; }
+.jugar button { font: 700 16px Inconsolata, monospace; text-transform: uppercase; letter-spacing: .08em; background: #FF5B1F; color: #14224A; border: 3px solid #14224A; border-radius: 12px; box-shadow: 8px 8px 0 #14224A; padding: 12px 26px; min-height: 48px; transition: translate .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s; }
+@media (hover: hover) { .jugar button:hover { translate: 0 -4px; box-shadow: 12px 14px 0 #14224A; } }
+.jugar button:active { translate: 4px 4px; box-shadow: 3px 3px 0 #14224A; }
+.gato { position: absolute; z-index: 1; right: 6px; bottom: calc(100% - 2px); width: 62px; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .jugar button { transition: none; } }
+.gato .cola { transform-box: fill-box; transform-origin: 0% 100%; animation: cola 1.6s ease-in-out infinite; }
+@keyframes cola { 0%, 100% { rotate: -8deg; } 50% { rotate: 14deg; } }
+.gato.salta { animation: salto .6s cubic-bezier(.2,.8,.3,1.2); }
+@keyframes salto { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-9px) rotate(-3deg); } 70% { transform: translateY(0) rotate(0); } 85% { transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .gato .cola, .gato.salta { animation: none; } }

@@ -130,3 +130,13 @@ if (botonTema) {
 }
 
 empezar()
+
+// Botón «Jugar de nuevo»: baraja las cartas y las pone boca abajo, también después de ganar.
+const gato = document.querySelector('.gato')
+gato.addEventListener('animationend', (e) => { if (e.animationName === 'salto') gato.classList.remove('salta') })
+$('jugar').onclick = () => {
+  empezar()
+  gato.classList.remove('salta')
+  void gato.getBoundingClientRect()
+  gato.classList.add('salta')
+}
