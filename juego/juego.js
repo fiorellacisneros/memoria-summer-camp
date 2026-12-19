@@ -13,6 +13,31 @@ const el = (tag, clase, texto) => {
 $('titulo').textContent = TITULO
 let abiertas = [], encontradas = 0, turno = 0
 
+let pistas, mostrandoPista
+
+$('pista').onclick = () => {
+  const pendientes = [...document.querySelectorAll('#tablero .ficha:not(.lista)')]
+  const primera = abiertas[0]?.b ?? pendientes[Math.floor(Math.random() * pendientes.length)]
+  const revelar = pendientes.filter(b => b.dataset.numero === primera.dataset.numero && b !== abiertas[0]?.b)
+
+  mostrandoPista = true
+  pistas--
+  revelar.forEach(b => poner(b, true))
+  actualizarPista()
+  const este = turno
+  setTimeout(() => {
+    if (este !== turno) return
+    revelar.forEach(b => poner(b, false))
+    mostrandoPista = false
+    actualizarPista()
+  }, 1000)
+}
+
+function actualizarPista() {
+  $('restantes').textContent = pistas
+  $('pista').disabled = mostrandoPista || !pistas || abiertas.length === 2 || encontradas === CARTAS.length
+}
+
 function crearFicha(c) {
   const b = el('button', 'ficha')
   b.dataset.numero = c.numero
@@ -44,7 +69,7 @@ function poner(b, abierta) {
 }
 
 function voltear(b, c) {
-  if (abiertas.length === 2 || b.classList.contains('abierta')) return
+  if (mostrandoPista || abiertas.length === 2 || b.classList.contains('abierta')) return
   poner(b, true)
   abiertas.push({ b, c })
   if (abiertas.length < 2) return
@@ -58,17 +83,21 @@ function voltear(b, c) {
     setTimeout(() => {
       if (este !== turno) return
       poner(x.b, false); poner(z.b, false); abiertas = []
+      actualizarPista()
     }, 900)
   }
   contar()
 }
 
 function contar() {
+  actualizarPista()
   $('estado').textContent = `${encontradas} de ${CARTAS.length} parejas`
 }
 
 function empezar() {
   turno++
+  pistas = 3
+  mostrandoPista = false
   abiertas = []; encontradas = 0
   const mazo = [...CARTAS, ...CARTAS]
   for (let i = mazo.length - 1; i > 0; i--) {
