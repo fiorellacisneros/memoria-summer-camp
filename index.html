@@ -13,9 +13,30 @@
     <h1 id="titulo"></h1>
     <p class="estado"><span id="estado" role="status"></span><button id="sonido" type="button" aria-label="Silenciar sonidos" title="Silenciar sonidos">🔊</button></p>
     <p class="estado">
-      <span id="estado" role="status"></span>
       <button id="pista" type="button" aria-live="polite"><span aria-hidden="true">💡</span> Pista (<span id="restantes"></span>)</button>
     </p>
+    <div class="jugar">
+      <svg class="gato" viewBox="0 0 64 60" aria-hidden="true" focusable="false">
+        <g class="cola">
+        <path d="M50 52 C62 52 62 34 54 30" fill="none" stroke="#14224A" stroke-width="6" stroke-linecap="round"/>
+        <path d="M50 52 C62 52 62 34 54 30" fill="none" stroke="#E8E52A" stroke-width="2.4" stroke-linecap="round"/>
+        </g>
+        <ellipse cx="30" cy="46" rx="18" ry="12" fill="#E8E52A" stroke="#14224A" stroke-width="2.5"/>
+        <path d="M13 22 L15 4 L26 14 Z M47 22 L45 4 L34 14 Z" fill="#E8E52A" stroke="#14224A" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M17 16 L17.6 9 L22 13 Z M43 16 L42.4 9 L38 13 Z" fill="#FF8FB8"/>
+        <ellipse cx="30" cy="26" rx="19" ry="15" fill="#E8E52A" stroke="#14224A" stroke-width="2.5"/>
+        <rect x="14" y="21" width="14" height="9" rx="4" fill="#14224A"/>
+        <rect x="32" y="21" width="14" height="9" rx="4" fill="#14224A"/>
+        <rect x="27" y="23" width="6" height="2.5" fill="#14224A"/>
+        <path d="M16.5 23 L20 23 M34.5 23 L38 23" stroke="#9ED3F2" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M27 32 L33 32 L30 35 Z" fill="#FF5B1F" stroke="#14224A" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M30 35 Q27 39 23.5 37 M30 35 Q33 39 36.5 37" fill="none" stroke="#14224A" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M10 32 L2 30 M10 35 L2 36 M50 32 L58 30 M50 35 L58 36" stroke="#14224A" stroke-width="1.6" stroke-linecap="round"/>
+        <ellipse cx="22" cy="55" rx="5" ry="3" fill="#FDFCF7" stroke="#14224A" stroke-width="2"/>
+        <ellipse cx="38" cy="55" rx="5" ry="3" fill="#FDFCF7" stroke="#14224A" stroke-width="2"/>
+      </svg>
+      <button id="jugar" type="button">Jugar de nuevo</button>
+    </div>
   </header>
   <main>
     <div id="niveles" class="niveles" role="group" aria-label="Nivel de dificultad">

@@ -36,7 +36,7 @@ $('pista').onclick = () => {
 
 function actualizarPista() {
   $('restantes').textContent = pistas
-  $('pista').disabled = mostrandoPista || !pistas || abiertas.length === 2 || encontradas === CARTAS.length
+  $('pista').disabled = mostrandoPista || !pistas || abiertas.length === 2 || encontradas === Math.min(parejas, CARTAS.length)
 }
 
 // Sonidos: los crea el navegador, sin archivos de audio.
@@ -120,7 +120,16 @@ function voltear(b, c) {
 
 function contar() {
   actualizarPista()
-  $('estado').textContent = `${encontradas} de ${CARTAS.length} parejas`
+  $('estado').textContent = `${encontradas} de ${Math.min(parejas, CARTAS.length)} parejas`
+}
+
+function barajar(lista) {
+  const mezcla = [...lista]
+  for (let i = mezcla.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [mezcla[i], mezcla[j]] = [mezcla[j], mezcla[i]]
+  }
+  return mezcla
 }
 
 function empezar() {
