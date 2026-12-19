@@ -12,6 +12,7 @@ const el = (tag, clase, texto) => {
 
 $('titulo').textContent = TITULO
 let abiertas = [], encontradas = 0, turno = 0
+let parejas = 4 // Nivel de dificultad: Fácil 4, Normal 6, Difícil 8
 
 function crearFicha(c) {
   const b = el('button', 'ficha')
@@ -64,20 +65,37 @@ function voltear(b, c) {
 }
 
 function contar() {
-  $('estado').textContent = `${encontradas} de ${CARTAS.length} parejas`
+  $('estado').textContent = `${encontradas} de ${Math.min(parejas, CARTAS.length)} parejas`
+}
+
+function barajar(lista) {
+  const mezcla = [...lista]
+  for (let i = mezcla.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [mezcla[i], mezcla[j]] = [mezcla[j], mezcla[i]]
+  }
+  return mezcla
 }
 
 function empezar() {
   turno++
   abiertas = []; encontradas = 0
-  const mazo = [...CARTAS, ...CARTAS]
-  for (let i = mazo.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [mazo[i], mazo[j]] = [mazo[j], mazo[i]]
-  }
+  // Elige al azar las cartas del nivel y pone dos de cada una
+  const elegidas = barajar(CARTAS).slice(0, parejas)
+  const mazo = barajar([...elegidas, ...elegidas])
   $('tablero').replaceChildren(...mazo.map(crearFicha))
   contar()
 }
+
+// Niveles de dificultad: al elegir uno, el tablero se arma de nuevo
+const botonesNivel = document.querySelectorAll('#niveles button')
+botonesNivel.forEach((b) => {
+  b.onclick = () => {
+    parejas = Number(b.dataset.parejas)
+    botonesNivel.forEach((x) => x.setAttribute('aria-pressed', x === b))
+    empezar()
+  }
+})
 
 // Quién hizo qué: una tarjeta por persona. Si el juego está publicado, trae sus pull requests de GitHub.
 const FONDOS = ['celeste', 'lila', 'rosado', 'limon', 'arena', 'naranja']

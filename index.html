@@ -14,6 +14,11 @@
     <p class="estado"><span id="estado" role="status"></span></p>
   </header>
   <main>
+    <div id="niveles" class="niveles" role="group" aria-label="Nivel de dificultad">
+      <button type="button" data-parejas="4" aria-pressed="true">Fácil</button>
+      <button type="button" data-parejas="6" aria-pressed="false">Normal</button>
+      <button type="button" data-parejas="8" aria-pressed="false">Difícil</button>
+    </div>
     <div id="tablero" class="tablero"></div>
     <h2>Quién hizo qué</h2>
     <p class="sub">Cada función la armó una persona del equipo, con su rama y su pull request.</p>
