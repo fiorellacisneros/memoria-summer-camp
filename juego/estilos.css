@@ -86,6 +86,12 @@ body.oscuro .frente[data-fondo="rosado"], body.oscuro .credito[data-fondo="rosad
 body.oscuro .frente[data-fondo="naranja"], body.oscuro .credito[data-fondo="naranja"] { background: #6E3219 !important; }
 body.oscuro .frente[data-fondo="limon"], body.oscuro .credito[data-fondo="limon"] { background: #545218 !important; }
 body.oscuro .credito code { opacity: .88; }
+/* Modo oscuro: niveles, pista y cronómetro con texto legible */
+body.oscuro .niveles button { background: #1F3263; color: #F6F3E6; border-color: #9ED3F2; }
+body.oscuro .niveles button[aria-pressed="true"] { background: #E8E52A; color: #14224A; border-color: #E8E52A; }
+body.oscuro #pista { color: #14224A; }
+body.oscuro #pista:disabled { background: #1F3263; color: #F6F3E6; }
+body.oscuro .cronometro { background: #1F3263; color: #F6F3E6; border-color: #9ED3F2; }
 
 .credito .historia { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.25; }
 .credito code { font: 600 12px Inconsolata, monospace; opacity: .75; overflow-wrap: anywhere; }
