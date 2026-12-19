@@ -13,6 +13,32 @@ const el = (tag, clase, texto) => {
 $('titulo').textContent = TITULO
 let abiertas = [], encontradas = 0, turno = 0
 
+// Sonidos: los crea el navegador, sin archivos de audio.
+let silencio = false, audio = null
+function tono(frecuencia, espera, duracion, volumen, forma) {
+  audio ??= new (window.AudioContext || window.webkitAudioContext)()
+  const t = audio.currentTime + espera
+  const osc = audio.createOscillator(), vol = audio.createGain()
+  osc.type = forma
+  osc.frequency.value = frecuencia
+  vol.gain.setValueAtTime(volumen, t)
+  vol.gain.exponentialRampToValueAtTime(0.001, t + duracion)
+  osc.connect(vol).connect(audio.destination)
+  osc.start(t); osc.stop(t + duracion)
+}
+function sonar(que) {
+  if (silencio) return
+  if (que === 'voltear') tono(620, 0, 0.07, 0.15, 'triangle')
+  if (que === 'pareja') { tono(784, 0.05, 0.2, 0.18, 'sine'); tono(1047, 0.17, 0.35, 0.18, 'sine') }
+}
+$('sonido').onclick = () => {
+  silencio = !silencio
+  const texto = silencio ? 'Activar sonidos' : 'Silenciar sonidos'
+  $('sonido').textContent = silencio ? '🔇' : '🔊'
+  $('sonido').setAttribute('aria-label', texto)
+  $('sonido').title = texto
+}
+
 function crearFicha(c) {
   const b = el('button', 'ficha')
   b.dataset.numero = c.numero
@@ -46,6 +72,7 @@ function poner(b, abierta) {
 function voltear(b, c) {
   if (abiertas.length === 2 || b.classList.contains('abierta')) return
   poner(b, true)
+  sonar('voltear')
   abiertas.push({ b, c })
   if (abiertas.length < 2) return
   const [x, z] = abiertas
@@ -53,6 +80,7 @@ function voltear(b, c) {
     abiertas = []
     encontradas++
     x.b.classList.add('lista'); z.b.classList.add('lista')
+    sonar('pareja')
   } else {
     const este = turno
     setTimeout(() => {
