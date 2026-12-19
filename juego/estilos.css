@@ -49,3 +49,7 @@ button:focus-visible { outline: 3px solid #14224A; outline-offset: 3px; }
 .credito .historia { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.25; }
 .credito code { font: 600 12px Inconsolata, monospace; opacity: .75; overflow-wrap: anywhere; }
 .credito .espera { align-self: flex-start; font: 700 12px Inconsolata, monospace; text-transform: uppercase; letter-spacing: .06em; border: 2px dashed #14224A; border-radius: 999px; padding: 2px 10px; }
+
+/* Cronómetro: misma pastilla que los botones del encabezado */
+.cronometro { display: inline-flex; align-items: center; gap: 6px; font: 700 16px Inconsolata, monospace; font-variant-numeric: tabular-nums; background: #F6F3E6; border: 3px solid #14224A; border-radius: 99px; padding: 6px 14px; min-width: 92px; justify-content: center; }
+.cronometro svg { flex: none; }

@@ -13,6 +13,22 @@ const el = (tag, clase, texto) => {
 $('titulo').textContent = TITULO
 let abiertas = [], encontradas = 0, turno = 0
 
+// Cronómetro: cuenta hacia arriba desde 0:00
+let inicio = 0, reloj = null
+function mostrarTiempo(ms) {
+  const s = Math.floor(ms / 1000)
+  $('tiempo').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+}
+function arrancarReloj() {
+  if (inicio) return // ya está corriendo
+  inicio = Date.now()
+  reloj = setInterval(() => mostrarTiempo(Date.now() - inicio), 250)
+}
+function pararReloj() {
+  clearInterval(reloj); reloj = null
+  if (inicio) mostrarTiempo(Date.now() - inicio)
+}
+
 function crearFicha(c) {
   const b = el('button', 'ficha')
   b.dataset.numero = c.numero
@@ -46,6 +62,7 @@ function poner(b, abierta) {
 function voltear(b, c) {
   if (abiertas.length === 2 || b.classList.contains('abierta')) return
   poner(b, true)
+  arrancarReloj()
   abiertas.push({ b, c })
   if (abiertas.length < 2) return
   const [x, z] = abiertas
@@ -53,6 +70,7 @@ function voltear(b, c) {
     abiertas = []
     encontradas++
     x.b.classList.add('lista'); z.b.classList.add('lista')
+    if (encontradas === CARTAS.length) pararReloj()
   } else {
     const este = turno
     setTimeout(() => {
@@ -70,6 +88,7 @@ function contar() {
 function empezar() {
   turno++
   abiertas = []; encontradas = 0
+  pararReloj(); inicio = 0; mostrarTiempo(0)
   const mazo = [...CARTAS, ...CARTAS]
   for (let i = mazo.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
