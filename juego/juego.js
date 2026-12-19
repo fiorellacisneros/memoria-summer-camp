@@ -113,6 +113,89 @@ function poner(b, abierta) {
   b.setAttribute('aria-label', abierta ? 'Carta: ' + b.dataset.nombre : 'Carta boca abajo')
 }
 
+// Contador de intentos: cada dos cartas volteadas suman un intento.
+let intentos = 0
+const contador = el('span', 'intentos')
+const conteo = el('span', '')
+conteo.setAttribute('role', 'status')
+// Huellitas: una por intento, en limón si hubo pareja. Se ven las últimas 8.
+const huellitas = el('span', 'huellitas')
+huellitas.setAttribute('aria-hidden', 'true')
+const HUELLA = '<svg class="huella" viewBox="0 0 20 20"><ellipse cx="10" cy="13.5" rx="5" ry="4.2"/><circle cx="3.6" cy="9" r="2.1"/><circle cx="7.6" cy="4.6" r="2.1"/><circle cx="12.4" cy="4.6" r="2.1"/><circle cx="16.4" cy="9" r="2.1"/></svg>'
+function agregarHuella(acierto) {
+  huellitas.insertAdjacentHTML('beforeend', HUELLA)
+  huellitas.lastChild.classList.toggle('acierto', acierto)
+  if (huellitas.children.length > 8) huellitas.firstChild.remove()
+}
+contador.append(conteo, huellitas)
+$('estado').after(contador)
+const enIntentos = (n) => `${n} ${n === 1 ? 'intento' : 'intentos'}`
+
+// Meta de intentos según las parejas del nivel. Es una guía: al pasarla, la partida sigue.
+const METAS = { 4: 8, 6: 14, 8: 20 }
+const parejasEnMesa = () => $('tablero').children.length / 2
+
+// Récord: el menor número de intentos en cada nivel. Se guarda en el navegador.
+const records = {}
+const claveRecord = () => 'memoria-record-' + parejasEnMesa()
+function leerRecord() {
+  const clave = claveRecord()
+  try { records[clave] ??= Number(localStorage.getItem(clave)) || undefined } catch { /* sin guardado, dura hasta cerrar la página */ }
+  return records[clave]
+}
+function guardarRecord() {
+  const clave = claveRecord()
+  records[clave] = intentos
+  try { localStorage.setItem(clave, intentos) } catch { /* sin guardado, dura hasta cerrar la página */ }
+}
+
+// Cartel del gato: siempre a la vista, se voltea como una carta cada vez que cambia.
+const cartel = el('div', 'cartel')
+const letrero = el('span', 'letrero')
+cartel.setAttribute('aria-hidden', 'true') // el contador ya da esta información a los lectores de pantalla
+cartel.innerHTML = '<svg class="brazo" viewBox="0 0 34 44"><path d="M9 2V40" stroke="#14224A" stroke-width="5" stroke-linecap="round"/><path d="M31 34Q20 38 10 28" fill="none" stroke="#14224A" stroke-width="11" stroke-linecap="round"/><path d="M31 34Q20 38 10 28" fill="none" stroke="#E8E52A" stroke-width="6.5" stroke-linecap="round"/><ellipse cx="9" cy="27" rx="5.5" ry="4.5" fill="#FDFCF7" stroke="#14224A" stroke-width="2.2"/></svg>'
+cartel.prepend(letrero)
+document.querySelector('.jugar').append(cartel)
+// Frases al encontrar una pareja: se turnan para no repetirse seguidas.
+const FRASES = ['¡Miau, pareja!', '¡Qué ola!', '¡Puro sol!', '¡Al agua, gato!']
+let fraseActual = 0
+let volverAlConteo
+function escribirCartel(texto, festejo = false) {
+  clearTimeout(volverAlConteo)
+  letrero.textContent = texto
+  cartel.classList.toggle('festejo', festejo)
+  cartel.classList.remove('voltea')
+  void cartel.offsetWidth // reinicia la animación
+  cartel.classList.add('voltea')
+}
+const cartelConteo = () => escribirCartel(intentos ? `Intento ${intentos}` : '¡A jugar!')
+
+function mostrarIntentos() {
+  const record = leerRecord(), meta = METAS[parejasEnMesa()]
+  const referencia = record ? ` · Récord: ${record}` : meta ? ` · Meta: ${meta}` : ''
+  conteo.textContent = enIntentos(intentos) + referencia
+  contador.classList.remove('logrado')
+}
+
+function terminarIntento(acierto) {
+  agregarHuella(acierto)
+  mostrarIntentos()
+  // Hay victoria cuando no queda ninguna carta sin pareja, en cualquier nivel.
+  const gano = !$('tablero').querySelector('.ficha:not(.lista)')
+  if (!gano) {
+    if (!acierto) return cartelConteo()
+    escribirCartel(FRASES[fraseActual++ % FRASES.length])
+    volverAlConteo = setTimeout(cartelConteo, 1300)
+    return
+  }
+  const record = leerRecord()
+  const supera = record && intentos < record
+  if (!record || supera) guardarRecord()
+  conteo.textContent = `¡${supera ? 'Nuevo récord' : 'Lo lograste'} en ${enIntentos(intentos)}!`
+  contador.classList.add('logrado')
+  escribirCartel(supera ? `¡Nuevo récord: ${intentos}!` : `¡Lo lograste en ${intentos}!`, true)
+}
+
 function voltear(b, c) {
   if (mostrandoPista || abiertas.length === 2 || b.classList.contains('abierta')) return
   poner(b, true)
@@ -120,6 +203,7 @@ function voltear(b, c) {
   arrancarReloj()
   abiertas.push({ b, c })
   if (abiertas.length < 2) return
+  intentos++
   const [x, z] = abiertas
   if (x.c.numero === z.c.numero) {
     abiertas = []
@@ -136,6 +220,7 @@ function voltear(b, c) {
     }, 900)
   }
   contar()
+  terminarIntento(x.c.numero === z.c.numero)
 }
 
 function contar() {
@@ -163,6 +248,10 @@ function empezar() {
   const mazo = barajar([...elegidas, ...elegidas])
   $('tablero').replaceChildren(...mazo.map(crearFicha))
   contar()
+  intentos = 0
+  huellitas.replaceChildren()
+  mostrarIntentos()
+  cartelConteo()
 }
 
 // Niveles de dificultad: al elegir uno, el tablero se arma de nuevo
