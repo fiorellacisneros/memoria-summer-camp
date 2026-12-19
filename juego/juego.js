@@ -12,6 +12,32 @@ const el = (tag, clase, texto) => {
 
 $('titulo').textContent = TITULO
 let abiertas = [], encontradas = 0, turno = 0
+let parejas = 4 // Nivel de dificultad: Fácil 4, Normal 6, Difícil 8
+
+let pistas, mostrandoPista
+
+$('pista').onclick = () => {
+  const pendientes = [...document.querySelectorAll('#tablero .ficha:not(.lista)')]
+  const primera = abiertas[0]?.b ?? pendientes[Math.floor(Math.random() * pendientes.length)]
+  const revelar = pendientes.filter(b => b.dataset.numero === primera.dataset.numero && b !== abiertas[0]?.b)
+
+  mostrandoPista = true
+  pistas--
+  revelar.forEach(b => poner(b, true))
+  actualizarPista()
+  const este = turno
+  setTimeout(() => {
+    if (este !== turno) return
+    revelar.forEach(b => poner(b, false))
+    mostrandoPista = false
+    actualizarPista()
+  }, 1000)
+}
+
+function actualizarPista() {
+  $('restantes').textContent = pistas
+  $('pista').disabled = mostrandoPista || !pistas || abiertas.length === 2 || encontradas === CARTAS.length
+}
 
 // Sonidos: los crea el navegador, sin archivos de audio.
 let silencio = false, audio = null
@@ -70,7 +96,7 @@ function poner(b, abierta) {
 }
 
 function voltear(b, c) {
-  if (abiertas.length === 2 || b.classList.contains('abierta')) return
+  if (mostrandoPista || abiertas.length === 2 || b.classList.contains('abierta')) return
   poner(b, true)
   sonar('voltear')
   abiertas.push({ b, c })
@@ -86,26 +112,38 @@ function voltear(b, c) {
     setTimeout(() => {
       if (este !== turno) return
       poner(x.b, false); poner(z.b, false); abiertas = []
+      actualizarPista()
     }, 900)
   }
   contar()
 }
 
 function contar() {
+  actualizarPista()
   $('estado').textContent = `${encontradas} de ${CARTAS.length} parejas`
 }
 
 function empezar() {
   turno++
+  pistas = 3
+  mostrandoPista = false
   abiertas = []; encontradas = 0
-  const mazo = [...CARTAS, ...CARTAS]
-  for (let i = mazo.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [mazo[i], mazo[j]] = [mazo[j], mazo[i]]
-  }
+  // Elige al azar las cartas del nivel y pone dos de cada una
+  const elegidas = barajar(CARTAS).slice(0, parejas)
+  const mazo = barajar([...elegidas, ...elegidas])
   $('tablero').replaceChildren(...mazo.map(crearFicha))
   contar()
 }
+
+// Niveles de dificultad: al elegir uno, el tablero se arma de nuevo
+const botonesNivel = document.querySelectorAll('#niveles button')
+botonesNivel.forEach((b) => {
+  b.onclick = () => {
+    parejas = Number(b.dataset.parejas)
+    botonesNivel.forEach((x) => x.setAttribute('aria-pressed', x === b))
+    empezar()
+  }
+})
 
 // Quién hizo qué: una tarjeta por persona. Si el juego está publicado, trae sus pull requests de GitHub.
 const FONDOS = ['celeste', 'lila', 'rosado', 'limon', 'arena', 'naranja']
@@ -135,3 +173,13 @@ if (CARTAS.length < 8) {
   document.querySelector('header').append(el('p', 'aviso', 'Falta una carta. Suele ser una coma o unas comillas borradas: pídele a tu asistente que lo revise.'))
 }
 empezar()
+
+// Botón «Jugar de nuevo»: baraja las cartas y las pone boca abajo, también después de ganar.
+const gato = document.querySelector('.gato')
+gato.addEventListener('animationend', (e) => { if (e.animationName === 'salto') gato.classList.remove('salta') })
+$('jugar').onclick = () => {
+  empezar()
+  gato.classList.remove('salta')
+  void gato.getBoundingClientRect()
+  gato.classList.add('salta')
+}
